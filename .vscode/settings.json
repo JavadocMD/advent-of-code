@@ -1,6 +1,6 @@
 {
   "files.watcherExclude": {
-    "**/target": true,
-    "**/out": true
+    "**/out": true,
+    "**/target/**": true
   }
 }

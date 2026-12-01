@@ -2,6 +2,7 @@ out/
 .bloop/
 .metals/
 .ammonite/
+.bsp/
 
 .aoc-session
 scratch.worksheet.sc
