@@ -3,6 +3,18 @@ package aoc2026
 import scala.annotation.tailrec
 
 object Util:
+  extension [A](these: List[A])
+    def foldLeftOption[B](z: B)(op: (B, A) => Option[B]): Option[B] =
+      @tailrec
+      def recurse(xs: List[A], acc: B): Option[B] = xs match
+        case Nil => Some(acc)
+        case head :: tail =>
+          op(acc, head) match
+            case Some(next) => recurse(tail, next)
+            case None       => None
+
+      recurse(these, z)
+
   case class Vector2(x: Int, y: Int) extends Ordered[Vector2]:
     def +(that: Vector2): Vector2     = Vector2(this.x + that.x, this.y + that.y)
     def +(that: Int): Vector2         = Vector2(this.x + that, this.y + that)

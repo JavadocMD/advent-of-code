@@ -2,6 +2,7 @@ package aoc2026
 
 import scala.annotation.tailrec
 import aoc.Day
+import Util.foldLeftOption
 
 object Day04 extends Day:
 
@@ -33,17 +34,8 @@ object Day04 extends Day:
   def hasASolution(barcode: List[Char], length: Int): Boolean =
     // chop the barcode into segments of length n and check
     // if there exists a pattern that can match all segments
-    @tailrec
-    def recurse(pattern: List[Char], remaining: List[List[Char]]): Boolean =
-      remaining match
-        case Nil => true
-        case head :: tail =>
-          matches(pattern, head) match
-            case Some(nextPattern) => recurse(nextPattern, tail)
-            case None              => false
-
     val chunks = barcode.grouped(length).toList
-    recurse(chunks.head, chunks.tail)
+    chunks.tail.foldLeftOption(chunks.head)(matches).isDefined
 
   // PART 1:
   // Find the length of the shortest repeating pattern that matches each barcode.
