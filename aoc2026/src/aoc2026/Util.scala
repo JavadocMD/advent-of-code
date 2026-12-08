@@ -64,3 +64,10 @@ object Util:
   object Direction:
     val all4 = List[Dir4](E, S, W, N)
     val all8 = List[Dir8](E, SE, S, SW, W, NW, N, NE)
+
+  def memoize[A, B](fn: A => B): A => B =
+    import scala.collection.{mutable as m}
+    val memory = m.Map.empty[A, B]
+
+    def memoized(a: A): B = memory.getOrElseUpdate(a, fn(a))
+    memoized
