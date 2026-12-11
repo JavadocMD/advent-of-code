@@ -18,6 +18,7 @@ object Util:
   case class Vector2(x: Int, y: Int) extends Ordered[Vector2]:
     def +(that: Vector2): Vector2     = Vector2(this.x + that.x, this.y + that.y)
     def +(that: Int): Vector2         = Vector2(this.x + that, this.y + that)
+    def +(that: Direction): Vector2   = this + that.vector
     def -(that: Vector2): Vector2     = Vector2(this.x - that.x, this.y - that.y)
     def -(that: Int): Vector2         = Vector2(this.x - that, this.y - that)
     def *(that: Vector2): Vector2     = Vector2(this.x * that.y, this.y * that.y)
@@ -64,6 +65,13 @@ object Util:
   object Direction:
     val all4 = List[Dir4](E, S, W, N)
     val all8 = List[Dir8](E, SE, S, SW, W, NW, N, NE)
+
+  extension (dir: Dir4)
+    def opposite: Dir4 = dir match
+      case E => W
+      case S => N
+      case W => E
+      case N => S
 
   def memoize[A, B](fn: A => B): A => B =
     import scala.collection.{mutable as m}
