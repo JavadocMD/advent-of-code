@@ -21,9 +21,9 @@ object Util:
     def +(that: Direction): Vector2   = this + that.vector
     def -(that: Vector2): Vector2     = Vector2(this.x - that.x, this.y - that.y)
     def -(that: Int): Vector2         = Vector2(this.x - that, this.y - that)
-    def *(that: Vector2): Vector2     = Vector2(this.x * that.y, this.y * that.y)
+    def *(that: Vector2): Vector2     = Vector2(this.x * that.x, this.y * that.y)
     def *(that: Int): Vector2         = Vector2(this.x * that, this.y * that)
-    def /(that: Vector2): Vector2     = Vector2(this.x / that.y, this.y / that.y)
+    def /(that: Vector2): Vector2     = Vector2(this.x / that.x, this.y / that.y)
     def /(that: Int): Vector2         = Vector2(this.x / that, this.y / that)
     def neighbors4: List[Vector2]     = Direction.all4.map(this + _.vector)
     def neighbors8: List[Vector2]     = Direction.all8.map(this + _.vector)
@@ -79,3 +79,31 @@ object Util:
 
     def memoized(a: A): B = memory.getOrElseUpdate(a, fn(a))
     memoized
+
+  case class Vector2L(x: Long, y: Long) extends Ordered[Vector2L]:
+    def +(that: Vector2L): Vector2L     = Vector2L(this.x + that.x, this.y + that.y)
+    def +(that: Vector2): Vector2L      = Vector2L(this.x + that.x, this.y + that.y)
+    def +(that: Long): Vector2L         = Vector2L(this.x + that, this.y + that)
+    def +(that: Int): Vector2L          = Vector2L(this.x + that, this.y + that)
+    def +(that: Direction): Vector2L    = this + that.vector
+    def -(that: Vector2L): Vector2L     = Vector2L(this.x - that.x, this.y - that.y)
+    def -(that: Long): Vector2L         = Vector2L(this.x - that, this.y - that)
+    def *(that: Vector2L): Vector2L     = Vector2L(this.x * that.x, this.y * that.y)
+    def *(that: Long): Vector2L         = Vector2L(this.x * that, this.y * that)
+    def /(that: Vector2L): Vector2L     = Vector2L(this.x / that.x, this.y / that.y)
+    def /(that: Long): Vector2L         = Vector2L(this.x / that, this.y / that)
+    def neighbors4: List[Vector2L]      = Direction.all4.map(this + _.vector)
+    def neighbors8: List[Vector2L]      = Direction.all8.map(this + _.vector)
+    def manhattan(that: Vector2L): Long = (that.x - this.x).abs + (that.y - this.y).abs
+    def rotateCW: Vector2L              = Vector2L(-this.y, this.x)
+    def rotateCCW: Vector2L             = Vector2L(this.y, -this.x)
+    override def toString(): String     = s"$x,$y"
+
+    def compare(that: Vector2L): Int =
+      val dx = this.x.compareTo(that.x)
+      if dx != 0 then dx else this.y.compareTo(that.y)
+
+  object Vector2L:
+    val zero = Vector2L(0, 0)
+
+    def s(x: String, y: String): Vector2L = Vector2L(x.toInt, y.toInt)

@@ -32,14 +32,19 @@ abstract class Day:
     try source.getLines.toList
     finally source.close()
 
-  def loadInput(): List[String] = load(f"aoc$year%04d/Day$day%02d.input.txt")
+  def loadInput(example: Boolean = false): List[String] =
+    val file =
+      if example then f"aoc$year%04d/Day$day%02d.example.txt"
+      else f"aoc$year%04d/Day$day%02d.input.txt"
+    load(file)
 
   /** Groups input lines into chunks, as separated by a blank space. */
   def chunkify(lines: List[String]): List[List[String]] =
     @tailrec
     def recurse(xs: List[String], acc: List[List[String]] = Nil): List[List[String]] =
       val (chunk, rest) = xs.span(_ != "")
-      if chunk.isEmpty then acc.reverse
+      if xs.isEmpty then acc.reverse
+      else if chunk.isEmpty then recurse(rest.drop(1), acc)
       else recurse(rest.drop(1), chunk :: acc)
     recurse(lines)
 
