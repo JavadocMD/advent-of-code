@@ -1,5 +1,5 @@
 #!/usr/bin/env amm
-import $ivy.`com.lihaoyi::os-lib:0.11.6`
+import $ivy.`com.lihaoyi::os-lib:0.11.10`
 
 def createIfMissing(path: os.Path, contents: => String): Unit = {
   if os.exists(path) then println(s"[SKIP] $path already exists.")
@@ -80,7 +80,7 @@ def main(
         |""".stripMargin.trim + "\n")
     
     // Open the files!
-    os.proc("code", allFiles).spawn()
+    os.proc("code", allFiles).call(stdout = os.Inherit, stderr = os.Inherit)
   } catch {
     case e: AssertionError => println(s"\u001b[31m[ERROR] ${e.getMessage()}\u001b[0m")
   }

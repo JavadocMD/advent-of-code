@@ -1,5 +1,5 @@
 #!/usr/bin/env amm
-import $ivy.`com.lihaoyi::os-lib:0.11.6`
+import $ivy.`com.lihaoyi::os-lib:0.11.10`
 
 // Append content to a file and leave file with a trailing newline.
 def append(path: os.Path, newContent: String): Unit = {

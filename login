@@ -1,35 +1,27 @@
 #!/usr/bin/env amm
-import $ivy.`com.lihaoyi::os-lib:0.11.6`
-import $ivy.`org.xerial:sqlite-jdbc:3.51.0.0`
+import $ivy.`com.lihaoyi::os-lib:0.11.10`
+import $ivy.`org.xerial:sqlite-jdbc:3.54.1.0`
 
 import java.sql.{Connection, DriverManager, ResultSet}
-import scala.util.{Try, Success, Failure}
+import scala.util.{Try, Success, Failure, Using}
 
 def querySqlite[T](dbPath: os.Path, query: String)(processResults: ResultSet => T): T = {
-  val conn = DriverManager.getConnection(s"jdbc:sqlite:$dbPath")
-  try {
-    val stmt = conn.createStatement()
-    try {
-      val rs = stmt.executeQuery(query)
-      try {
-        processResults(rs)
-      } finally {
-        rs.close()
-      }
-    } finally {
-      stmt.close()
-    }
-  } finally {
-    conn.close()
-  }
+  Using.Manager { use =>
+    val conn = use(DriverManager.getConnection(s"jdbc:sqlite:$dbPath"))
+    val stmt = use(conn.createStatement())
+    val rs = use(stmt.executeQuery(query))
+    processResults(rs)
+  }.get
 }
 
 def getFirefoxSession: Try[String] = {
   Try {
     // Find Firefox profile directory
-    val firefoxDir = os.home / "snap" / "firefox" / "common" / ".mozilla" / "firefox"
-    if (!os.exists(firefoxDir)) {
-      throw new Exception(s"Firefox directory not found at $firefoxDir")
+    val firefoxDir = Seq(
+      os.home / "snap" / "firefox" / "common" / ".mozilla" / "firefox",
+      os.home / ".mozilla" / "firefox",
+    ).find(os.exists).getOrElse {
+      throw new Exception("Firefox directory not found.")
     }
     
     val profiles = os.list(firefoxDir).filter(x => os.isDir(x) && x.last.contains(".default-"))
